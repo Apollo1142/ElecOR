@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אוצרות בפיזיקה – חשמל | אורי רוקח</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a12;
+    --bg2: #0f0f1e;
+    --card: #13131f;
+    --border: #1e1e35;
+    --accent: #4f8cff;
+    --accent2: #f7c948;
+    --accent3: #ff5f7e;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --glow: rgba(79,140,255,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; right: 0; left: 0; z-index: 100;
+    background: rgba(10,10,18,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+  }
+  .nav-logo { font-family: 'Secular One', sans-serif; font-size: 1.1rem; color: var(--accent); letter-spacing: 1px; }
+  .nav-links { display: flex; gap: 1.4rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(79,140,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,95,126,0.08) 0%, transparent 60%);
+  }
+  /* animated grid */
+  .grid-lines {
+    position: absolute; inset: 0; z-index: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 40%, transparent 100%);
+    opacity: 0.4;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(79,140,255,0.15);
+    border: 1px solid rgba(79,140,255,0.35);
+    color: var(--accent);
+    font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 14px; border-radius: 999px; margin-bottom: 1.4rem;
+  }
+  h1 {
+    font-family: 'Secular One', sans-serif;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.8rem;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    color: var(--muted); max-width: 560px; margin: 0 auto 2rem;
+  }
+  .hero-stats {
+    display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.6rem; text-align: center;
+    cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .stat-box:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--glow); }
+  .stat-val { font-family: 'Secular One', sans-serif; font-size: 1.5rem; color: var(--accent2); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .stat-popup { display: none; font-size: 0.82rem; color: var(--text); margin-top: 8px; max-width: 200px; }
+  .stat-box.open .stat-popup { display: block; }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.5rem;
+  }
+  h2 {
+    font-family: 'Secular One', sans-serif;
+    font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+    margin-bottom: 1rem;
+  }
+  .section-intro { color: var(--muted); max-width: 680px; margin-bottom: 3rem; font-size: 1.05rem; }
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 0 auto; max-width: 1100px; }
+
+  /* ── PHYSICS CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.6rem;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(79,140,255,0.1); }
+  .card-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--accent2); }
+  .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+  .card .formula {
+    margin-top: 1rem;
+    background: rgba(79,140,255,0.08);
+    border: 1px solid rgba(79,140,255,0.2);
+    border-radius: 8px; padding: 0.6rem 1rem;
+    font-family: monospace; font-size: 1rem; color: var(--accent); text-align: center;
+  }
+
+  /* ── EXPERIMENTS ── */
+  .exp-list { display: flex; flex-direction: column; gap: 1.4rem; }
+  .exp-item {
+    display: grid; grid-template-columns: 48px 1fr; gap: 1.2rem; align-items: start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem;
+    transition: border-color 0.2s;
+  }
+  .exp-item:hover { border-color: var(--accent3); }
+  .exp-num { font-family: 'Secular One', sans-serif; font-size: 1.8rem; color: var(--border); }
+  .exp-item h3 { color: var(--accent2); margin-bottom: 0.3rem; }
+  .exp-item p { font-size: 0.9rem; color: var(--muted); }
+  .exp-result {
+    margin-top: 0.8rem; display: inline-block;
+    background: rgba(247,201,72,0.1); border: 1px solid rgba(247,201,72,0.25);
+    color: var(--accent2); font-size: 0.8rem; padding: 3px 10px; border-radius: 6px;
+  }
+
+  /* ── SCIENTISTS ── */
+  .sci-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+  .sci-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .sci-card:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--glow); }
+  .sci-initial {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Secular One', sans-serif; font-size: 1.4rem; color: #fff;
+    margin-bottom: 1rem;
+  }
+  .sci-card h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+  .sci-years { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .sci-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .sci-discovery { margin-top: 0.8rem; font-size: 0.8rem; color: var(--accent); }
+
+  /* ── MIND MAP ── */
+  .mindmap-wrap { width: 100%; overflow-x: auto; padding: 1rem 0; }
+  .mindmap-svg { display: block; margin: 0 auto; }
+
+  /* ── SOURCES ── */
+  .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+  .src-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.3rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color 0.2s;
+  }
+  .src-card:hover { border-color: var(--accent); }
+  .src-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .src-card h4 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .src-card a { font-size: 0.8rem; color: var(--accent); text-decoration: none; }
+  .src-card a:hover { text-decoration: underline; }
+  .src-card p { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ── SUMMARY ── */
+  .summary-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+  @media (max-width: 640px) { .summary-blocks { grid-template-columns: 1fr; } }
+  .sum-block {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem;
+  }
+  .sum-block h3 { font-size: 0.95rem; color: var(--accent2); margin-bottom: 0.6rem; }
+  .sum-block p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+  .quote-block {
+    border-right: 3px solid var(--accent);
+    padding-right: 1.2rem; margin: 2rem 0;
+    color: var(--text); font-size: 1.1rem; line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 2.5rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.82rem;
+  }
+  footer span { color: var(--accent); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 0.8rem; }
+    .nav-links a { font-size: 0.78rem; }
+    .hero-stats { gap: 1rem; }
+  }
+
+  /* ── DAILY LIFE ── */
+  .daily-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+  .daily-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.6rem;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .daily-card::before {
+    content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+  }
+  .daily-card:hover { border-color: var(--accent2); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(247,201,72,0.08); }
+  .daily-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+  .daily-card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; color: var(--accent2); }
+  .daily-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+  .daily-tag {
+    display: inline-block; margin-top: 0.9rem;
+    background: rgba(79,140,255,0.1); border: 1px solid rgba(79,140,255,0.25);
+    color: var(--accent); font-size: 0.76rem; padding: 3px 10px; border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ חשמל</div>
+  <ul class="nav-links">
+    <li><a href="#home">בית</a></li>
+    <li><a href="#physics">פיזיקה</a></li>
+    <li><a href="#experiments">ניסויים</a></li>
+    <li><a href="#scientists">מדענים</a></li>
+    <li><a href="#mindmap">מפת חשיבה</a></li>
+    <li><a href="#daily">יומיום</a></li>
+    <li><a href="#sources">מקורות</a></li>
+    <li><a href="#summary">סיכום</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home" style="max-width:100%; padding-top:100px;">
+  <div class="hero-bg"></div>
+  <div class="grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-tag">אוצרות דיגיטלית · פיזיקה · י״ב2</div>
+    <h1>חשמל</h1>
+    <p class="hero-sub">מהמטען הפשוט ביותר ועד לרשתות הכוח המורכבות – החשמל הוא הבסיס של העולם המודרני. ברוכים הבאים לעולם הפיזיקה של החשמל.</p>
+
+    <div class="hero-stats">
+      <div class="stat-box" onclick="this.classList.toggle('open')">
+        <div class="stat-val">9×10⁹</div>
+        <div class="stat-label">קבוע קולון [N·m²/C²]</div>
+        <div class="stat-popup">קבוע קולון k מופיע בחוק קולון ומתאר את עוצמת הכוח החשמלי בין שני מטענים נקודתיים.</div>
+      </div>
+      <div class="stat-box" onclick="this.classList.toggle('open')">
+        <div class="stat-val">1.6×10⁻¹⁹</div>
+        <div class="stat-label">מטען האלקטרון [C]</div>
+        <div class="stat-popup">המטען היסודי e – הכמות המינימלית של מטען חשמלי הקיימת בטבע על גוף בודד.</div>
+      </div>
+      <div class="stat-box" onclick="this.classList.toggle('open')">
+        <div class="stat-val">V = IR</div>
+        <div class="stat-label">חוק אוהם</div>
+        <div class="stat-popup">חוק אוהם קובע שהמתח (V) שווה לזרם (I) כפול ההתנגדות (R). הבסיס לחישובי מעגלים.</div>
+      </div>
+      <div class="stat-box" onclick="this.classList.toggle('open')">
+        <div class="stat-val">P = IV</div>
+        <div class="stat-label">הספק חשמלי [W]</div>
+        <div class="stat-popup">ההספק החשמלי שווה לזרם כפול המתח. מודד כמה אנרגיה מומרת לשנייה.</div>
+      </div>
+    </div>
+
+    <p style="margin-top:2rem; font-size:0.82rem; color:var(--muted)">לחצו על הנתונים לקבלת הסבר ▲ · גללו למטה לחקר מעמיק ▼</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PHYSICS -->
+<section id="physics">
+  <div class="section-label">תופעות פיזיקליות</div>
+  <h2>הפיזיקה של החשמל</h2>
+  <p class="section-intro">חשמל הוא תופעה פיזיקלית הנובעת מקיומם של מטענים חשמליים ומתנועתם. להלן עיון מעמיק בתופעות המרכזיות.</p>
+
+  <div class="card-grid">
+    <div class="card reveal">
+      <div class="card-icon">⚛️</div>
+      <h3>מטען חשמלי</h3>
+      <p>מטען חשמלי הוא תכונה יסודית של חומר. קיימים שני סוגי מטענים: חיובי (פרוטון) ושלילי (אלקטרון). מטענים זהים דוחים זה את זה, מטענים שונים מושכים זה את זה.</p>
+      <div class="formula">q = n · e</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🔵</div>
+      <h3>חוק קולון</h3>
+      <p>הכוח בין שני מטענים נקודתיים פרופורציונלי למכפלת המטענים ומתחלק בריבוע המרחק ביניהם. החוק מקביל לחוק הכבידה של ניוטון אך עם הבדל קריטי – כוחות חשמליים יכולים למשוך ולדחות.</p>
+      <div class="formula">F = k · q₁q₂ / r²</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🌐</div>
+      <h3>שדה חשמלי</h3>
+      <p>שדה חשמלי הוא מרחב שבו מטען חשמלי חש כוח. השדה הוא וקטור – יש לו גודל וכיוון. קווי שדה יוצאים ממטענים חיוביים ונכנסים לשליליים. עוצמת השדה E מוגדרת כיחס הכוח למטען.</p>
+      <div class="formula">E = F / q = k · Q / r²</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🔋</div>
+      <h3>פוטנציאל חשמלי ומתח</h3>
+      <p>הפוטנציאל החשמלי הוא אנרגיה פוטנציאלית חשמלית למטען יחידה. המתח (הפרש פוטנציאלים) בין שתי נקודות הוא העבודה הנדרשת להזזת מטען +1C ביניהן. מדידתו בוולט (V).</p>
+      <div class="formula">V = W / q = k · Q / r</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">⚡</div>
+      <h3>זרם חשמלי וחוק אוהם</h3>
+      <p>זרם חשמלי הוא תזרים מטענים לאורך זמן – נמדד באמפר (A). חוק אוהם: במוליך מציית לאוהם, המתח פרופורציונלי לזרם, כאשר קבוע הפרופורציה הוא ההתנגדות R (אוהם, Ω).</p>
+      <div class="formula">I = ΔQ/Δt · V = IR</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🔌</div>
+      <h3>הספק ואנרגיה חשמלית</h3>
+      <p>ההספק החשמלי הוא קצב ההמרה של אנרגיה חשמלית לצורות אחרות. נמדד בוואט. האנרגיה החשמלית הנצרכת תלויה בהספק ובזמן – בבסיס כל חשבון החשמל שאנו משלמים.</p>
+      <div class="formula">P = IV = I²R = V²/R</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🔁</div>
+      <h3>מעגלים חשמליים</h3>
+      <p>מעגל חשמלי הוא מסלול סגור שדרכו זורם זרם. כיצד מחוברים הנגדים: בטורית – ההתנגדויות מתחברות, בקיבולית – ההתנגדות כוללת קטנה מהקטנה ביניהן.</p>
+      <div class="formula">Rטור = R₁+R₂ · 1/Rמקב = 1/R₁+1/R₂</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🧲</div>
+      <h3>קשר בין חשמל למגנטיות</h3>
+      <p>זרם חשמלי יוצר שדה מגנטי סביבו (גילוי ארסטד, 1820). מגנט נע ליד מוליך מייצר זרם (השראה אלקטרומגנטית, פארדיי). שני הגילויים הם בסיס הגנרטורים והמנועים החשמליים.</p>
+      <div class="formula">B = μ₀I / 2πr</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">⚡</div>
+      <h3>שלושת חוקי קירכהוף</h3>
+      <p>חוקי קירכהוף מאפשרים לפתור כל מעגל חשמלי מורכב. חוק הצמתים: סכום הזרמים הנכנסים לצומת = הזרמים היוצאים. חוק הלולאות: סכום המתחות בלולאה סגורה = 0.</p>
+      <div class="formula">ΣI = 0 · ΣV = 0</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- EXPERIMENTS -->
+<section id="experiments">
+  <div class="section-label">ניסויים מכוננים</div>
+  <h2>ניסויים היסטוריים בחשמל</h2>
+  <p class="section-intro">חמישה ניסויים שעיצבו את הבנתנו לגבי חשמל – מהמאה ה-18 ועד המאה ה-20.</p>
+
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-num">01</div>
+      <div>
+        <h3>ניסוי עפיפון הברק – בנג'מין פרנקלין (1752)</h3>
+        <p>פרנקלין קשר מפתח לעפיפון בסופת ברקים והוכיח שברק הוא תופעה חשמלית. הניסוי הסכין ביניהם שמוליכי ברק יכולים להגן על בניינים – ובכך נולדה הגנת הברקים. הניסוי גם הוכיח שברקים פורקים מטענים שהצטברו בין העננים לאדמה.</p>
+        <span class="exp-result">💡 תוצאה: חשמל ותופעות אטמוספריות הם חלק מאותה מסגרת פיזיקלית</span>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-num">02</div>
+      <div>
+        <h3>ניסוי מאזן הפיתול – שארל קולון (1785)</h3>
+        <p>קולון בנה מאזן פיתול עדין ומדד בדיוק את הכוח בין שני גופים טעונים כפונקציה של המרחק ביניהם. הוא גילה שהכוח דועך כריבוע המרחק – בדיוק כמו הכבידה. הניסוי הביא לניסוח חוק קולון, אחד מחוקי הפיזיקה היסודיים ביותר.</p>
+        <span class="exp-result">💡 תוצאה: F = k·q₁q₂/r² – חוק יסוד של הכוח החשמלי</span>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-num">03</div>
+      <div>
+        <h3>ניסוי אורסטד – הגילוי שזרם יוצר שדה מגנטי (1820)</h3>
+        <p>הנס כריסטיאן ארסטד גילה במקרה שזרם חשמלי הסיט מחט מצפן – הוכחה שחשמל ומגנטיות קשורים. גילוי מקרי שהפך לאחד מהחשובים ביותר בהיסטוריה של הפיזיקה. בסיס לכל המנועים, הגנרטורים והטרנספורמטורים שבנינו מאז.</p>
+        <span class="exp-result">💡 תוצאה: חשמל ומגנטיות הם תופעה אחת – אלקטרומגנטיות</span>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-num">04</div>
+      <div>
+        <h3>ניסוי ההשראה הרעשאלקטרומגנטית – מייקל פארדיי (1831)</h3>
+        <p>פארדיי הראה שתנועת מגנט בתוך סליל מוליך יוצרת זרם חשמלי. עיקרון ההשראה האלקטרומגנטית הוא הבסיס לכל הגנרטורים בעולם. בלי פארדיי, לא היה לנו חשמל ביתי.</p>
+        <span class="exp-result">💡 תוצאה: שינוי שטף מגנטי → כוח אלקטרומוטורי (EMF)</span>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-num">05</div>
+      <div>
+        <h3>ניסוי מיליקן – מדידת מטען האלקטרון (1909)</h3>
+        <p>רוברט מיליקן ריסס טיפות שמן זעירות בין לוחות של מגרש חשמלי וכיוון את השדה כך שהן ריחפו. מהמאזן בין כוחות הכבידה וחשמל חישב את מטען הטיפה ומתוכו – את המטען היסודי e. קיבל על כך פרס נובל ב-1923.</p>
+        <span class="exp-result">💡 תוצאה: e = 1.6×10⁻¹⁹ C – המטען היסודי נמדד לראשונה</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SCIENTISTS -->
+<section id="scientists">
+  <div class="section-label">ביוגרפיות</div>
+  <h2>פיזיקאים בתחום החשמל</h2>
+  <p class="section-intro">הגאונים שגילו את סודות החשמל – מבנג'מין פרנקלין שהוכיח שברק הוא חשמל, ועד לטסלה שחולל מהפכה בהפצת הכוח.</p>
+  <div class="sci-grid">
+    <div class="sci-card reveal">
+      <div class="sci-initial">B</div>
+      <h3>בנג'מין פרנקלין</h3>
+      <div class="sci-years">1706–1790 · ארה"ב</div>
+      <p>הוכיח שברק הוא תופעה חשמלית. הגדיר לראשונה את מושגי "חיובי" ו"שלילי" למטענים. המציא את מוליך הברקים.</p>
+      <div class="sci-discovery">⚡ גילוי: ברק = חשמל (1752)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">C</div>
+      <h3>שארל קולון</h3>
+      <div class="sci-years">1736–1806 · צרפת</div>
+      <p>ניסח את חוק קולון למדידת כוחות חשמליים. פיתח את מאזן הפיתול ומדד בדיוק חסר תקדים.</p>
+      <div class="sci-discovery">⚡ גילוי: חוק קולון F=kq₁q₂/r² (1785)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">V</div>
+      <h3>אלסנדרו וולטה</h3>
+      <div class="sci-years">1745–1827 · איטליה</div>
+      <p>המציא את הסוללה הראשונה ("עמוד וולטה"). הוכיח שניתן לייצר זרם חשמלי כימית. יחידת המתח – וולט – נקראת לכבודו.</p>
+      <div class="sci-discovery">⚡ גילוי: הסוללה הראשונה (1800)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">O</div>
+      <h3>גאורג אוהם</h3>
+      <div class="sci-years">1789–1854 · גרמניה</div>
+      <p>גילה את הקשר בין מתח, זרם והתנגדות. חוק אוהם V=IR הוא הנוסחה המשומשת ביותר בהנדסת חשמל.</p>
+      <div class="sci-discovery">⚡ גילוי: חוק אוהם V=IR (1827)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">F</div>
+      <h3>מייקל פארדיי</h3>
+      <div class="sci-years">1791–1867 · אנגליה</div>
+      <p>גילה את השראה אלקטרומגנטית. המציא את הגנרטור הראשון, בנה את הכלוב פארדיי, והניח בסיס לתורת השדות.</p>
+      <div class="sci-discovery">⚡ גילוי: השראה אלקטרומגנטית (1831)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">M</div>
+      <h3>ג'יימס קלרק מקסוול</h3>
+      <div class="sci-years">1831–1879 · סקוטלנד</div>
+      <p>איחד חשמל, מגנטיות ואור ב-4 משוואות מתמטיות. ניבא את גלי הרדיו שנים לפני גילוים. אחד הפיזיקאים הגדולים בהיסטוריה.</p>
+      <div class="sci-discovery">⚡ גילוי: משוואות מקסוול (1865)</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">T</div>
+      <h3>ניקולה טסלה</h3>
+      <div class="sci-years">1856–1943 · סרביה/ארה"ב</div>
+      <p>פיתח את מערכת זרם חלופין (AC) ששינתה את פני התחשמול. המציא את המנוע האינדוקציה. יחידת השדה המגנטי – טסלה – נקראת לכבודו.</p>
+      <div class="sci-discovery">⚡ גילוי: מערכת AC ומנוע אינדוקציה</div>
+    </div>
+    <div class="sci-card reveal">
+      <div class="sci-initial">K</div>
+      <h3>גוסטב קירכהוף</h3>
+      <div class="sci-years">1824–1887 · גרמניה</div>
+      <p>ניסח את חוקי קירכהוף לפתרון מעגלים חשמליים מורכבים. חוקיו הם הבסיס לכל הנדסת האלקטרוניקה המודרנית.</p>
+      <div class="sci-discovery">⚡ גילוי: חוקי קירכהוף (1845)</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MIND MAP -->
+<section id="mindmap">
+  <div class="section-label">ארגון ידע</div>
+  <h2>מפת חשיבה – החשמל</h2>
+  <p class="section-intro">לחצו על כל ענף לפירוט ▼</p>
+
+  <div class="mindmap-wrap">
+    <svg class="mindmap-svg" viewBox="0 0 1100 820" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Heebo, sans-serif">
+      <!-- ══ CENTER ══ -->
+      <rect x="450" y="370" width="170" height="64" rx="16" fill="#4f8cff" opacity="0.18" stroke="#4f8cff" stroke-width="2"/>
+      <text x="535" y="397" text-anchor="middle" fill="#4f8cff" font-size="14" font-weight="700">⚡ חשמל</text>
+      <text x="535" y="416" text-anchor="middle" fill="#7878a0" font-size="10">מטענים · שדות · זרמים</text>
+
+      <!-- ══ TOP ROW (מושגי יסוד – כחול) ══ -->
+
+      <!-- Branch 1: מטען חשמלי -->
+      <line x1="480" y1="372" x2="310" y2="230" stroke="#4f8cff" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="190" y="195" width="172" height="58" rx="10" fill="#13131f" stroke="#4f8cff" stroke-width="1.2"/>
+      <text x="276" y="220" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">מטען חשמלי</text>
+      <text x="276" y="237" text-anchor="middle" fill="#7878a0" font-size="9">q = n·e · +/− · שימור</text>
+      <!-- sub-nodes -->
+      <line x1="276" y1="195" x2="220" y2="140" stroke="#4f8cff" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="140" y="112" width="130" height="36" rx="7" fill="#0f0f1e" stroke="#4f8cff" stroke-width="0.8" opacity="0.7"/>
+      <text x="205" y="134" text-anchor="middle" fill="#7878a0" font-size="9">אלקטרון e=1.6×10⁻¹⁹C</text>
+
+      <!-- Branch 2: חוק קולון -->
+      <line x1="535" y1="370" x2="535" y2="230" stroke="#4f8cff" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="435" y="168" width="200" height="58" rx="10" fill="#13131f" stroke="#4f8cff" stroke-width="1.2"/>
+      <text x="535" y="193" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">חוק קולון</text>
+      <text x="535" y="210" text-anchor="middle" fill="#7878a0" font-size="9">F = kq₁q₂/r²</text>
+      <!-- sub -->
+      <line x1="535" y1="168" x2="535" y2="110" stroke="#4f8cff" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="440" y="82" width="190" height="34" rx="7" fill="#0f0f1e" stroke="#4f8cff" stroke-width="0.8" opacity="0.7"/>
+      <text x="535" y="103" text-anchor="middle" fill="#7878a0" font-size="9">מקביל לחוק הכבידה (אך דו-כיווני)</text>
+
+      <!-- Branch 3: שדה חשמלי -->
+      <line x1="590" y1="372" x2="760" y2="230" stroke="#4f8cff" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="720" y="195" width="165" height="58" rx="10" fill="#13131f" stroke="#4f8cff" stroke-width="1.2"/>
+      <text x="802" y="220" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">שדה חשמלי</text>
+      <text x="802" y="237" text-anchor="middle" fill="#7878a0" font-size="9">E = F/q · קווי שדה</text>
+      <!-- sub -->
+      <line x1="802" y1="195" x2="840" y2="140" stroke="#4f8cff" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="770" y="112" width="145" height="34" rx="7" fill="#0f0f1e" stroke="#4f8cff" stroke-width="0.8" opacity="0.7"/>
+      <text x="842" y="133" text-anchor="middle" fill="#7878a0" font-size="9">פוטנציאל V = kQ/r</text>
+
+      <!-- ══ BOTTOM ROW (חוקים ומעגלים – ורוד) ══ -->
+
+      <!-- Branch 4: זרם ואוהם -->
+      <line x1="475" y1="434" x2="285" y2="540" stroke="#ff5f7e" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="110" y="510" width="200" height="58" rx="10" fill="#13131f" stroke="#ff5f7e" stroke-width="1.2"/>
+      <text x="210" y="535" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">זרם וחוק אוהם</text>
+      <text x="210" y="552" text-anchor="middle" fill="#7878a0" font-size="9">I = ΔQ/Δt · V = IR</text>
+      <!-- sub -->
+      <line x1="210" y1="568" x2="165" y2="625" stroke="#ff5f7e" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="70" y="620" width="185" height="34" rx="7" fill="#0f0f1e" stroke="#ff5f7e" stroke-width="0.8" opacity="0.7"/>
+      <text x="162" y="641" text-anchor="middle" fill="#7878a0" font-size="9">מוליכים · מבודדים · חצי-מוליכים</text>
+
+      <!-- Branch 5: הספק ואנרגיה -->
+      <line x1="535" y1="434" x2="535" y2="540" stroke="#ff5f7e" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="400" y="540" width="270" height="58" rx="10" fill="#13131f" stroke="#ff5f7e" stroke-width="1.2"/>
+      <text x="535" y="565" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">הספק ואנרגיה</text>
+      <text x="535" y="582" text-anchor="middle" fill="#7878a0" font-size="9">P = IV = I²R = V²/R · kWh</text>
+      <!-- sub -->
+      <line x1="535" y1="598" x2="535" y2="648" stroke="#ff5f7e" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="415" y="646" width="240" height="34" rx="7" fill="#0f0f1e" stroke="#ff5f7e" stroke-width="0.8" opacity="0.7"/>
+      <text x="535" y="667" text-anchor="middle" fill="#7878a0" font-size="9">חשבון חשמל = כוח × זמן [kWh]</text>
+
+      <!-- Branch 6: מעגלים -->
+      <line x1="595" y1="434" x2="785" y2="540" stroke="#ff5f7e" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="760" y="510" width="215" height="58" rx="10" fill="#13131f" stroke="#ff5f7e" stroke-width="1.2"/>
+      <text x="867" y="535" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">מעגלים חשמליים</text>
+      <text x="867" y="552" text-anchor="middle" fill="#7878a0" font-size="9">טור · מקביל · קירכהוף</text>
+      <!-- sub -->
+      <line x1="900" y1="568" x2="940" y2="620" stroke="#ff5f7e" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="870" y="618" width="190" height="34" rx="7" fill="#0f0f1e" stroke="#ff5f7e" stroke-width="0.8" opacity="0.7"/>
+      <text x="965" y="639" text-anchor="middle" fill="#7878a0" font-size="9">ΣV=0 (קירכהוף מתח)</text>
+
+      <!-- ══ SIDES (יישומים וקשרים – סגול) ══ -->
+
+      <!-- Branch 7: אלקטרומגנטיות -->
+      <line x1="450" y1="400" x2="165" y2="400" stroke="#a78bfa" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="-5" y="370" width="178" height="58" rx="10" fill="#13131f" stroke="#a78bfa" stroke-width="1.2"/>
+      <text x="84" y="395" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">אלקטרומגנטיות</text>
+      <text x="84" y="412" text-anchor="middle" fill="#7878a0" font-size="9">ארסטד · פארדיי · מקסוול</text>
+      <!-- sub left -->
+      <line x1="50" y1="370" x2="50" y2="310" stroke="#a78bfa" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="-10" y="275" width="165" height="40" rx="7" fill="#0f0f1e" stroke="#a78bfa" stroke-width="0.8" opacity="0.7"/>
+      <text x="72" y="293" text-anchor="middle" fill="#7878a0" font-size="9">4 משוואות מקסוול</text>
+      <text x="72" y="308" text-anchor="middle" fill="#7878a0" font-size="9">→ גלי אור ורדיו</text>
+
+      <!-- Branch 8: יישומים ביתיים -->
+      <line x1="620" y1="400" x2="920" y2="400" stroke="#a78bfa" stroke-width="1.2" opacity="0.45" stroke-dasharray="4,3"/>
+      <rect x="900" y="370" width="180" height="58" rx="10" fill="#13131f" stroke="#a78bfa" stroke-width="1.2"/>
+      <text x="990" y="395" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">יישומים</text>
+      <text x="990" y="412" text-anchor="middle" fill="#7878a0" font-size="9">מנועים · גנרטורים · LED</text>
+      <!-- sub right -->
+      <line x1="990" y1="370" x2="990" y2="310" stroke="#a78bfa" stroke-width="0.8" opacity="0.3" stroke-dasharray="3,3"/>
+      <rect x="910" y="275" width="165" height="40" rx="7" fill="#0f0f1e" stroke="#a78bfa" stroke-width="0.8" opacity="0.7"/>
+      <text x="992" y="293" text-anchor="middle" fill="#7878a0" font-size="9">סמארטפון · רכב חשמלי</text>
+      <text x="992" y="308" text-anchor="middle" fill="#7878a0" font-size="9">מחשב · מיקרוגל</text>
+
+      <!-- ══ NEW: Branch 9: AC/DC ══ -->
+      <line x1="530" y1="370" x2="350" y2="108" stroke="#34d399" stroke-width="1" opacity="0.35" stroke-dasharray="4,3"/>
+      <rect x="250" y="50" width="200" height="58" rx="10" fill="#13131f" stroke="#34d399" stroke-width="1.2"/>
+      <text x="350" y="75" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">AC / DC</text>
+      <text x="350" y="92" text-anchor="middle" fill="#7878a0" font-size="9">זרם חלופין 50Hz · זרם ישיר</text>
+
+      <!-- ══ NEW: Branch 10: בטיחות חשמל ══ -->
+      <line x1="475" y1="434" x2="120" y2="680" stroke="#34d399" stroke-width="1" opacity="0.35" stroke-dasharray="4,3"/>
+      <rect x="10" y="700" width="195" height="58" rx="10" fill="#13131f" stroke="#34d399" stroke-width="1.2"/>
+      <text x="107" y="725" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">בטיחות חשמל</text>
+      <text x="107" y="742" text-anchor="middle" fill="#7878a0" font-size="9">מפסק פחת · ארקה · בידוד</text>
+
+      <!-- ══ NEW: Branch 11: קבלים וסלילים ══ -->
+      <line x1="595" y1="434" x2="890" y2="690" stroke="#34d399" stroke-width="1" opacity="0.35" stroke-dasharray="4,3"/>
+      <rect x="845" y="710" width="205" height="58" rx="10" fill="#13131f" stroke="#34d399" stroke-width="1.2"/>
+      <text x="947" y="735" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">קבלים וסלילים</text>
+      <text x="947" y="752" text-anchor="middle" fill="#7878a0" font-size="9">אחסון אנרגיה · פילטרים</text>
+
+      <!-- ══ NEW: Branch 12: טעינה ואנרגיה מתחדשת ══ -->
+      <line x1="700" y1="385" x2="950" y2="150" stroke="#34d399" stroke-width="1" opacity="0.35" stroke-dasharray="4,3"/>
+      <rect x="860" y="80" width="210" height="58" rx="10" fill="#13131f" stroke="#34d399" stroke-width="1.2"/>
+      <text x="965" y="105" text-anchor="middle" fill="#f7c948" font-size="12" font-weight="700">אנרגיה מתחדשת</text>
+      <text x="965" y="122" text-anchor="middle" fill="#7878a0" font-size="9">סולארי · פוטו-וולטאי · רוח</text>
+
+      <!-- ══ Legend ══ -->
+      <rect x="30" y="775" width="12" height="12" fill="#4f8cff" rx="2"/>
+      <text x="48" y="786" fill="#7878a0" font-size="10">מושגי יסוד</text>
+      <rect x="160" y="775" width="12" height="12" fill="#ff5f7e" rx="2"/>
+      <text x="178" y="786" fill="#7878a0" font-size="10">חוקים ומעגלים</text>
+      <rect x="310" y="775" width="12" height="12" fill="#a78bfa" rx="2"/>
+      <text x="328" y="786" fill="#7878a0" font-size="10">יישומים וקשרים</text>
+      <rect x="460" y="775" width="12" height="12" fill="#34d399" rx="2"/>
+      <text x="478" y="786" fill="#7878a0" font-size="10">נושאים מורחבים</text>
+    </svg>
+  </div>
+
+  <!-- expandable detail cards -->
+  <div class="card-grid" style="margin-top:2rem;">
+    <div class="card reveal">
+      <div class="card-icon">⚛️</div>
+      <h3>מטען חשמלי</h3>
+      <p>מטענים קיימים בשני סוגים בלבד (+/-). עיקרון שימור המטען: בכל תהליך, המטען הכולל אינו משתנה. מטען האלקטרון הוא יחידת המטען הקטנה ביותר.</p>
+      <div class="formula">q = n · e · e = 1.6×10⁻¹⁹ C</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🔁</div>
+      <h3>מעגלי טור ומקביל</h3>
+      <p>בטורית: כל הזרם עובר דרך כל הנגדים, המתח מתחלק. במקבילית: המתח שווה לכולם, הזרם מתחלק. השילוב ביניהם – בסיס כל מעגל אלקטרוני.</p>
+      <div class="formula">Rט = ΣRᵢ · 1/Rמ = Σ1/Rᵢ</div>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🌊</div>
+      <h3>AC לעומת DC</h3>
+      <p>DC (זרם ישיר) – זורם בכיוון אחד, מסוללות. AC (זרם חלופין) – משנה כיוון בתדירות קבועה (50Hz בישראל). ביתנו מחובר לרשת AC כי קל יותר להוביל מרחקים ארוכים.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- DAILY LIFE -->
+<section id="daily">
+  <div class="section-label">חשמל בחיי היומיום</div>
+  <h2>איך חשמל משפיע עלינו בכל רגע</h2>
+  <p class="section-intro">הפיזיקה שלמדנו אינה מופשטת – היא נמצאת בכל מכשיר שאתם נוגעים בו. הנה כיצד המושגים מתגלמים בחיים האמיתיים.</p>
+
+  <div class="daily-grid">
+    <div class="daily-card reveal">
+      <div class="daily-icon">📱</div>
+      <h3>סמארטפון וטעינה</h3>
+      <p>הסוללה בסמארטפון שומרת אנרגיה כימית שמומרת לחשמל (DC). כשאתם מטעינים – מתאם המטען הופך AC מהשקע ל-DC מתאים לסוללה. ה-USB-C מספק עד 100W (P = IV), כך שבמתח 20V זורם 5A. טעינה מהירה = עוד הספק = יותר חום בנגדים הפנימיים.</p>
+      <div class="daily-tag">P = IV · DC/AC · V = IR</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">💡</div>
+      <h3>נורת LED לעומת ליבה</h3>
+      <p>נורה ישנה (100W) מבזבזת 95% מהאנרגיה כחום – ההתנגדות של חוט הווולפרם גורמת לפי P=I²R לחימום עצום. נורת LED (10W) מייצרת אור ממעבר אלקטרונים ברמות אנרגיה – יעילות פי 10. ההבדל בחשבון החשמל השנתי עשוי להגיע למאות שקלים.</p>
+      <div class="daily-tag">P = I²R · אנרגיה = P×t · kWh</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">🚗</div>
+      <h3>רכב חשמלי</h3>
+      <p>מנוע חשמלי פועל על עיקרון ארסטד ופארדיי – זרם בסליל בתוך שדה מגנטי מייצר כוח. הבלימה הרגנרטיבית עושה את ההפך: מנוע הופך לגנרטור ומטעין את הסוללה. רכב כמו טסלה 3 מאכסן ~82kWh – שווה ל-82,000 שניות של מאיות 1,000W.</p>
+      <div class="daily-tag">השראה אלקטרומגנטית · גנרטור · kWh</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">🔌</div>
+      <h3>השקע הביתי (230V AC)</h3>
+      <p>החשמל שמגיע לבית הוא AC – 230 וולט, 50 הרץ (50 פעמים בשנייה הכיוון מתהפך). המתח הגבוה מאפשר להוביל אנרגיה לאורך מרחקים עם פחות בזבוז (P_בזבוז = I²R קטן כשI קטן). טרנספורמטורים מעלים ל-400,000V בעמודי חשמל ומורידים לבתים.</p>
+      <div class="daily-tag">AC 50Hz · טרנספורמטור · P = I²R</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">🛡️</div>
+      <h3>מפסק פחת (GFCI) ובטיחות</h3>
+      <p>מפסק פחת מגן עליכם מהתחשמלות. הוא מודד שהזרם היוצא בחוט חיובי שווה לזרם החוזר בחוט אפס – פחת של 30mA (!) מנתק תוך 30ms. הגוף האנושי מרגיש 1mA, ו-100mA עלול להיות קטלני. גם הארקה פועלת על עיקרון של מסלול חלופי עם התנגדות נמוכה.</p>
+      <div class="daily-tag">בטיחות · זרם פחת · התנגדות גוף</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">📡</div>
+      <h3>WiFi וגלים אלקטרומגנטיים</h3>
+      <p>WiFi הוא גלים אלקטרומגנטיים (תחזית מקסוול מ-1865!) בתדר 2.4GHz או 5GHz. האנטנה ברוטר היא מוליך שבו זרם חלופין מהיר מאוד מייצר שדה אלקטרומגנטי מתנדנד שמתפשט במרחב במהירות האור. הסמארטפון שלכם קולט, מפרק את הגל ומחלץ את המידע.</p>
+      <div class="daily-tag">גלים אלקטרומגנטיים · מקסוול · AC בתדר גבוה</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">☀️</div>
+      <h3>פאנל סולארי</h3>
+      <p>פאנל סולארי מכיל תאים פוטו-וולטאיים מסיליקון – חצי מוליך. פוטון אור פוגע באלקטרון ומשחרר אותו (אפקט פוטו-אלקטרי – פרס נובל לאינשטיין, 1921), ומייצר זרם DC. מהפך (אינוורטר) הופך ל-AC לרשת. פאנל ביתי ממוצע מייצר 4-6 kWh ביום.</p>
+      <div class="daily-tag">אפקט פוטו-אלקטרי · DC → AC · אינוורטר</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">🎧</div>
+      <h3>אוזניות ורמקולים</h3>
+      <p>הרמקול הוא מנוע חשמלי בזעיר-אנפין: זרם חשמלי (אות קול) עובר בסליל שנמצא בשדה מגנטי קבוע – הכוח (F = BIL) מניע ממברנה שמייצרת לחץ אוויר = קול. כמות הספק: אוזניות ~5mW, רמקול קופסה ~50W, מערכת קולנוע ביתי ~1000W.</p>
+      <div class="daily-tag">F = BIL · שדה מגנטי · אלקטרומגנטיות</div>
+    </div>
+    <div class="daily-card reveal">
+      <div class="daily-icon">🍕</div>
+      <h3>מיקרוגל</h3>
+      <p>מגנטרון במיקרוגל מייצר קרינה אלקטרומגנטית ב-2.45GHz – תדר שגורם למולקולות מים לסתובב במהירות (תהודה דיאלקטרית), ובכך מייצר חום. זו לא קרינה מייננת (כמו רנטגן) – אנרגיית הפוטון נמוכה מדי לפגוע ב-DNA. ה"עמד" של 1000W = I²R = חום מהיר.</p>
+      <div class="daily-tag">גלים אלקטרומגנטיים · P = 1000W · תהודה</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SOURCES -->
+<section id="sources">
+  <div class="section-label">קישורים ומאמרים</div>
+  <h2>מקורות ומשאבים</h2>
+  <p class="section-intro">משאבים מומלצים לחקר מעמיק – סימולציות, מאמרים וסרטונים שנבחרו בקפידה.</p>
+
+  <div class="src-grid">
+    <div class="src-card reveal">
+      <div class="src-icon">🔬</div>
+      <div>
+        <h4>PhET – Circuit Construction</h4>
+        <a href="https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc" target="_blank">phet.colorado.edu</a>
+        <p>סימולציה אינטראקטיבית לבניית מעגלים חשמליים – DC ו-AC. ניתן למדוד זרם, מתח והתנגדות.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">📖</div>
+      <div>
+        <h4>Khan Academy – Electricity</h4>
+        <a href="https://www.khanacademy.org/science/physics/electric-charge-electric-force-and-voltage" target="_blank">khanacademy.org</a>
+        <p>שיעורים מלאים בחינם על חשמל – מחוק קולון ועד מעגלים מורכבים.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">🎬</div>
+      <div>
+        <h4>Veritasium – The Big Misconception</h4>
+        <a href="https://www.youtube.com/watch?v=bHIhgxav9LY" target="_blank">youtube.com</a>
+        <p>סרטון מבריק על איך אנרגיה חשמלית באמת מועברת במוליכים – מפריך מיתוסים נפוצים.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">🎬</div>
+      <div>
+        <h4>3Blue1Brown – Maxwell's Equations</h4>
+        <a href="https://www.youtube.com/watch?v=rB83DpBJQsE" target="_blank">youtube.com</a>
+        <p>ויזואליזציה מרהיבה של משוואות מקסוול והקשר בין חשמל למגנטיות.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">📚</div>
+      <div>
+        <h4>Britannica – Electricity</h4>
+        <a href="https://www.britannica.com/science/electricity" target="_blank">britannica.com</a>
+        <p>ערך מקיף ומפורט על חשמל – מהיסטוריה ועד פיזיקה מודרנית.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">🌐</div>
+      <div>
+        <h4>HyperPhysics – Electricity</h4>
+        <a href="http://hyperphysics.phy-astr.gsu.edu/hbase/electric/elecur.html" target="_blank">hyperphysics.phy-astr.gsu.edu</a>
+        <p>אתר רפרנס אקדמי עם הסברים מעמיקים ונוסחאות לכל נושא בחשמל.</p>
+      </div>
+    </div>
+    <div class="src-card reveal">
+      <div class="src-icon">🔬</div>
+      <div>
+        <h4>PhET – Ohm's Law</h4>
+        <a href="https://phet.colorado.edu/en/simulations/ohms-law" target="_blank">phet.colorado.edu</a>
+        <p>סימולציה אינטראקטיבית לחקר חוק אוהם – שנה מתח והתנגדות וראה מה קורה לזרם.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SUMMARY -->
+<section id="summary">
+  <div class="section-label">סיכום ורפלקציה</div>
+  <h2>סיכום ומסקנות</h2>
+  <p class="section-intro">מסקנותיי מהחקר, תהליך הלמידה ורפלקציה אישית על מסע החקר.</p>
+
+  <div class="quote-block">
+    "לפני שחקרתי את הנושא, חשבתי על חשמל כדבר שפשוט 'זורם בחוטים'. לאחר החקר הבנתי שמדובר בתופעה מורכבת ויפה, שמחברת בין מטענים, שדות, אנרגיה, ומגנטיות – כולם חלק מאותה מסגרת פיזיקלית אחת."
+  </div>
+
+  <div class="summary-blocks">
+    <div class="sum-block reveal">
+      <h3>מה למדתי</h3>
+      <p>המושג שהכי הפתיע אותי הוא הקשר בין חשמל למגנטיות. זרם חשמלי יוצר שדה מגנטי, ומגנט נע מייצר זרם – זה אינו מקרי. מקסוול הראה שמדובר בשני פנים של אותה תופעה: האלקטרומגנטיות. הבנה זו שינתה את תפיסת החשמל מ"כוח מסתורי" לתופעה שניתן לתאר מתמטית בדיוק.</p>
+    </div>
+    <div class="sum-block reveal">
+      <h3>תהליך הלמידה</h3>
+      <p>מה שהיה קשה: להבין את הקשר בין פוטנציאל חשמלי לאנרגיה – המושג "וולט" נראה מופשט עד שהבנתי שהוא פשוט אנרגיה לכל מטען. מה שעזר: סימולציות PhET שאפשרו לשנות ערכים ולראות את ההשפעה בזמן אמת. הניסויים ההיסטוריים הפכו את הנוסחאות לסיפורים אנושיים.</p>
+    </div>
+    <div class="sum-block reveal">
+      <h3>הקשר לחיי היומיום</h3>
+      <p>כל כבל טעינה של הסמארטפון, כל נורת LED, כל רכב חשמלי – פועלים על עקרונות שגיליתי. ה-AC בבית (230V, 50Hz) מגיע מגנרטורים שפועלים על השראה אלקטרומגנטית שגילה פארדיי ב-1831. הפיזיקה של המאה ה-19 היא התשתית של הטכנולוגיה של המאה ה-21.</p>
+    </div>
+    <div class="sum-block reveal">
+      <h3>משוב עצמי ועמיתים</h3>
+      <p><strong>חוזקות:</strong> כיסוי רחב מחוק קולון ועד אלקטרומגנטיות, עם נוסחאות והקשרים היסטוריים. <strong>מה הייתי משפר:</strong> הוספת ניסוי ביתי פשוט, כמו בניית מעגל עם סוללה, נגד ו-LED. <strong>שאלה מעמית:</strong> "למה AC ולא DC ברשת הביתית?" – כי ניתן להעלות את המתח בטרנספורמטור להולכה יעילה לאורך מרחקים.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>⚡ <span>חשמל</span> · אוצרות דיגיטלית בפיזיקה · <span>אורי רוקח</span> · כיתה י״ב2</p>
+  <p style="margin-top:0.4rem; font-size:0.76rem; opacity:0.5">V = IR · F = kq₁q₂/r² · P = IV · E = F/q</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Smooth active nav links
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#'+cur ? 'var(--accent)' : '';
+    });
+  });
+</script>
+</body>
+</html>
